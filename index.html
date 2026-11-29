@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grup Cevap Teslim Sistemi</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6f9;--card:#fff;--text:#1d2733;--muted:#64707e;--line:#d9dfe7;--ok:#1b7f4b;--okbg:#e4f5ec;--bad:#b3261e;--badbg:#fdeceb;--gold:#b7791f;--goldbg:#fff6dc;--btn:#26405f;--btntx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12171d;--card:#1b222b;--text:#e8edf3;--muted:#98a4b1;--line:#2f3a46;--ok:#58c78c;--okbg:#17302337;--bad:#ff8a80;--badbg:#3a1d1b;--gold:#f0c35c;--goldbg:#3a3015;--btn:#5b84b8;--btntx:#0e141b}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+header{max-width:1100px;margin:0 auto 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+h1{font-size:1.3rem;margin:0}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+select,input,button{font:inherit}
+select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text)}
+.banner{max-width:1100px;margin:0 auto 14px;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);text-align:center;font-weight:600}
+.banner.win{background:var(--goldbg);color:var(--gold);border-color:var(--gold);font-size:1.15rem}
+.banner.err{background:var(--badbg);color:var(--bad);border-color:var(--bad)}
+.grid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.winner{border-color:var(--gold);border-top-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.card.locked{opacity:.65}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h2{margin:0;font-size:1.15rem;color:var(--c)}
+.tag{font-weight:800;letter-spacing:.04em;color:var(--gold);background:var(--goldbg);border:1px solid var(--gold);border-radius:6px;padding:2px 8px;font-size:.8rem}
+label{display:flex;align-items:center;gap:10px;font-weight:600}
+label span{min-width:64px;color:var(--muted);font-weight:600;font-size:.9rem}
+input{flex:1;min-width:0;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font-size:1.1rem}
+input:focus{outline:none;border-color:var(--c)}
+input.bad{border-color:var(--bad);background:var(--badbg)}
+input.good{border-color:var(--ok)}
+input:disabled{opacity:.7}
+button.go{padding:12px;border:0;border-radius:8px;background:var(--btn);color:var(--btntx);font-weight:700;font-size:1rem;cursor:pointer}
+button.go:disabled{opacity:.4;cursor:not-allowed}
+.status{min-height:2.6em;font-size:.92rem;padding:8px 10px;border-radius:8px;background:var(--bg);color:var(--muted)}
+.status.ok{background:var(--okbg);color:var(--ok);font-weight:600}
+.status.bad{background:var(--badbg);color:var(--bad);font-weight:600}
+.status.gold{background:var(--goldbg);color:var(--gold);font-weight:700}
+.teacher{max-width:1100px;margin:22px auto 0;padding:14px 16px;border:1px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.teacher button{padding:9px 14px;border:1px solid var(--bad);color:var(--bad);background:transparent;border-radius:8px;font-weight:700;cursor:pointer}
+.teacher input{flex:none;width:130px;font-size:1rem;padding:8px 10px}
+@media (min-width:1000px){
+ body{padding:12px 14px}
+ header,.banner,.teacher{max-width:none}
+ .grid{max-width:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+ .card{padding:12px;gap:10px}
+ .top{flex-wrap:wrap}
+ .top h2{font-size:1.25rem}
+ label{flex-direction:column;align-items:stretch;gap:3px}
+ label span{min-width:0}
+ input{font-size:1.4rem;padding:12px;text-align:center}
+ button.go{padding:14px;font-size:1.1rem}
+ .status{font-size:.95rem}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Grup Cevap Teslim Sistemi</h1>
+  <div class="bar"><label style="font-weight:400"><span style="min-width:0">Bu cihaz:</span>
+    <select id="mode"></select></label></div>
+</header>
+<div id="banner" class="banner">Yükleniyor…</div>
+<main class="grid" id="grid"></main>
+<section class="teacher">
+  <div><strong>Öğretmen paneli</strong><div class="bar" id="tinfo">Yarışmayı sıfırlamak için öğretmen kodunu girin.</div></div>
+  <div class="bar"><input id="pin" type="password" inputmode="numeric" placeholder="Öğretmen kodu" autocomplete="off"><button id="reset">Yarışmayı sıfırla</button></div>
+</section>
+
+<script>
+const ANSWERS=[50,75,36];
+const TEACHER_PIN="1234"; // öğretmen kodu: gerekirse değiştirin
+const COLORS=["#2f6fb5","#2f8f5b","#c2701f","#7a55b3","#b84a62","#1f8f93"];
+const N=6;
+const tabId=Math.random().toString(36).slice(2);
+let db=null, winner=null, round=0, subs={}, ready=false, busy={};
+const local=Array.from({length:N},()=>({a:["","",""],wrong:[],attempts:0}));
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=t=>{const d=new Date(t);const p=(n,l=2)=>String(n).padStart(l,"0");return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(),3)}`};
+
+// Cihaz modu
+const modeSel=$("mode");
+modeSel.innerHTML='<option value="all">Ortak ekran (tüm gruplar)</option>'+Array.from({length:N},(_,i)=>`<option value="${i}">${i+1}. Grup cihazı</option>`).join("");
+try{const m=sessionStorage.getItem("mode");if(m!==null)modeSel.value=m}catch(e){}
+modeSel.onchange=()=>{try{sessionStorage.setItem("mode",modeSel.value)}catch(e){}render()};
+
+// Kartlar
+const grid=$("grid");
+for(let g=0;g<N;g++){
+  const c=document.createElement("div");c.className="card";c.id="card"+g;c.style.setProperty("--c",COLORS[g]);
+  c.innerHTML=`<div class="top"><h2>${g+1}. Grup</h2><span class="tag" id="tag${g}" hidden>KAZANAN GRUP</span></div>`+
+   [0,1,2].map(q=>`<label><span>${q+1}. Soru</span><input id="i${g}_${q}" type="text" inputmode="decimal" autocomplete="off" placeholder="Cevap"></label>`).join("")+
+   `<button class="go" id="b${g}">Onayla</button><div class="status" id="s${g}"></div>`;
+  grid.appendChild(c);
+  [0,1,2].forEach(q=>{$("i"+g+"_"+q).addEventListener("input",e=>{local[g].a[q]=e.target.value;local[g].wrong=local[g].wrong.filter(x=>x!==q);e.target.classList.remove("bad");updBtn(g)})});
+  $("b"+g).onclick=()=>confirmGroup(g);
+}
+
+function isMine(g){return modeSel.value==="all"||+modeSel.value===g}
+function parse(v){const s=String(v).trim().replace(",",".");if(s==="")return NaN;return Number(s)}
+function updBtn(g){const L=local[g],s=subs[g];const full=L.a.every(v=>String(v).trim()!==""&&!isNaN(parse(v)));
+  $("b"+g).disabled=!(ready&&isMine(g)&&full&&!(s&&s.status==="correct")&&!busy[g])}
+
+function render(){
+  const b=$("banner");
+  if(!db){b.className="banner err";b.textContent="Ortak veri tabanına bağlanılamadı. Sayfayı Claude içinden, giriş yapmış olarak açın.";}
+  else if(winner&&winner.group!==undefined){b.className="banner win";b.textContent=`KAZANAN: ${winner.group+1}. Grup · Teslim zamanı ${fmt(winner.time)}`;}
+  else{b.className="banner";b.textContent="Yarışma sürüyor. Üç cevabı da doğru olan ilk grup kazanır."+(db.local?" (Tek ekran modu)":"");}
+  const correct=Object.entries(subs).filter(([,s])=>s&&s.status==="correct").sort((a,b)=>a[1].time-b[1].time).map(([g])=>+g);
+  for(let g=0;g<N;g++){
+    const s=subs[g]||{},L=local[g],isW=winner&&winner.group===g,done=s.status==="correct";
+    $("card"+g).classList.toggle("winner",!!isW);
+    $("card"+g).classList.toggle("locked",!isMine(g)&&!isW);
+    $("tag"+g).hidden=!isW;
+    [0,1,2].forEach(q=>{const el=$("i"+g+"_"+q);
+      if(el.value!==L.a[q])el.value=L.a[q];
+      el.disabled=!ready||!isMine(g)||done;
+      el.classList.toggle("bad",L.wrong.includes(q));
+      el.classList.toggle("good",done);});
+    const st=$("s"+g);let txt="Cevaplar bekleniyor.",cls="status";
+    if(isW){txt=`KAZANAN GRUP · Doğru teslim: ${fmt(s.time||winner.time)}`;cls+=" gold"}
+    else if(done){txt=`Doğru teslim edildi (${correct.indexOf(g)+1}. sıra) · ${fmt(s.time)}`;cls+=" ok"}
+    else if(L.wrong.length){txt="Yanlış cevap: "+L.wrong.map(q=>(q+1)+". soru").join(", ")+". Düzeltip tekrar onaylayın.";cls+=" bad"}
+    else if((s.attempts||0)>0){txt=`${s.attempts} yanlış deneme yapıldı. Henüz doğru teslim yok.`}
+    if(busy[g]){txt="Kontrol ediliyor…";cls="status"}
+    st.className=cls;st.textContent=txt;updBtn(g);
+  }
+}
+
+async function claim(g,t){
+  const ref=db.doc("state/winner");
+  for(let i=0;i<10;i++){
+    const r=await ref.acquire({holder:tabId,ttlMs:1000});
+    const s=await ref.get();
+    if(s.exists&&s.data().group!==undefined)return false; // kazanan zaten belli
+    if(r.acquired){await ref.set({group:g,time:t});return true}
+    await sleep(250);
+  }
+  return false;
+}
+
+async function confirmGroup(g){
+  const L=local[g];if(busy[g]||!isMine(g))return;
+  const vals=L.a.map(parse);if(vals.some(isNaN))return;
+  const wrong=vals.map((v,q)=>v===ANSWERS[q]?-1:q).filter(q=>q>=0);
+  busy[g]=true;render();
+  try{
+    const sref=db.doc("subs/g"+g);
+    const att=(subs[g]&&subs[g].attempts||0);
+    if(wrong.length){
+      L.wrong=wrong;
+      await sref.set({status:"wrong",attempts:att+1,round});
+    }else{
+      L.wrong=[];
+      const t=Date.now();
+      await sref.set({status:"correct",time:t,attempts:att,round});
+      await claim(g,t);
+    }
+  }catch(e){L.wrong=[];$("s"+g).textContent="Bağlantı hatası. Lütfen tekrar deneyin."}
+  busy[g]=false;render();
+}
+
+let armed=false,armTimer=null;
+$("reset").onclick=async()=>{
+  const info=$("tinfo"),btn=$("reset");
+  if($("pin").value.trim()!==TEACHER_PIN){info.textContent="Öğretmen kodu hatalı.";return}
+  if(!db){info.textContent="Veri tabanına bağlanılamadı.";return}
+  if(!armed){armed=true;btn.textContent="Emin misiniz? Tekrar basın";info.textContent="Tüm sonuçlar silinecek. Onaylamak için düğmeye tekrar basın.";
+    armTimer=setTimeout(()=>{armed=false;btn.textContent="Yarışmayı sıfırla"},6000);return}
+  armed=false;clearTimeout(armTimer);btn.textContent="Sıfırlanıyor…";btn.disabled=true;
+  let fail=false;
+  try{await db.doc("state/winner").delete()}catch(e){fail=true}
+  for(let g=0;g<N;g++){try{await db.doc("subs/g"+g).delete()}catch(e){fail=true}}
+  try{await db.doc("state/meta").set({round:round+1})}catch(e){fail=true}
+  btn.disabled=false;btn.textContent="Yarışmayı sıfırla";
+  if(fail){info.textContent="Sıfırlama tamamlanamadı, tekrar deneyin."}
+  else{$("pin").value="";info.textContent="Yarışma sıfırlandı."}
+};
+
+function makeLocal(){
+  const data={};let ls=[];
+  try{Object.assign(data,JSON.parse(localStorage.getItem("gy")||"{}"))}catch(e){}
+  const save=()=>{try{localStorage.setItem("gy",JSON.stringify(data))}catch(e){}};
+  const mk=p=>({exists:data[p]!==undefined,data:()=>data[p],id:p.split("/")[1],metadata:{fromCache:false}});
+  const subsSnap=()=>({docs:Object.keys(data).filter(k=>k.startsWith("subs/")).map(k=>mk(k))});
+  const notify=()=>ls.forEach(f=>f());
+  return{local:true,
+    doc:p=>({get:async()=>mk(p),set:async v=>{data[p]=v;save();notify()},delete:async()=>{delete data[p];save();notify()},acquire:async()=>({acquired:true}),
+      onSnapshot(cb){const f=()=>cb(mk(p));ls.push(f);f()}}),
+    collection:()=>({onSnapshot(cb){const f=()=>cb(subsSnap());ls.push(f);f()}})};
+}
+(async()=>{
+  render();
+  try{db=await Promise.race([claude.use("db"),sleep(2500).then(()=>null)])}catch(e){db=null}
+  if(!db){db=makeLocal()}
+  const timer=setTimeout(()=>{if(!ready){$("banner").className="banner err";$("banner").textContent="Veri tabanına henüz ulaşılamıyor…"}},10000);
+  const first=()=>{if(!ready){ready=true;clearTimeout(timer)}};
+  db.doc("state/winner").onSnapshot(s=>{winner=s.exists&&s.data().group!==undefined?s.data():null;if(!s.metadata.fromCache)first();render()},()=>{});
+  db.doc("state/meta").onSnapshot(s=>{const r=s.exists?(s.data().round||0):0;
+    if(r!==round){round=r;local.forEach(L=>{L.a=["","",""];L.wrong=[];});}
+    render()},()=>{});
+  db.collection("subs").onSnapshot(q=>{subs={};q.docs.forEach(d=>{const g=+d.id.slice(1);subs[g]=d.data()});render()},()=>{});
+})();
+</script>
+</body>
+</html>
